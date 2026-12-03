@@ -283,10 +283,11 @@ with c3:
 st.markdown("<div style='height: 0.5rem;'></div>", unsafe_allow_html=True)
 
 theme = DRAMATIC_THEMES[mood]
-delays = {"Slow": 0.025, "Smooth": 0.008, "Fast": 0.002}
-total_frames = 18
+delays = {"Slow": 0.03, "Smooth": 0.01, "Fast": 0.002}
+total_frames = 12
 
 px, py, pcol, psz, palp = _cached_twin_lilies(mood)
+status_slot = st.empty()
 chart_slot = st.empty()
 
 render_key = f"{mood}_{replay}"
@@ -294,14 +295,16 @@ if st.session_state.get("last_render_key") != render_key or replay:
     rng = np.random.default_rng(19)
     for i in range(1, total_frames + 1):
         prog = i / total_frames
-        fig = render_dramatic_frame(px, py, pcol, psz, palp, theme, prog, total_frames, i, rng, dpi=95)
+        status_slot.caption(f"Blooming lilies... {int(prog * 100)}% ({i}/{total_frames})")
+        fig = render_dramatic_frame(px, py, pcol, psz, palp, theme, prog, total_frames, i, rng, dpi=85)
         chart_slot.pyplot(fig, use_container_width=True)
         plt.close(fig)
         time.sleep(delays[speed])
+    status_slot.empty()
     st.session_state["last_render_key"] = render_key
 else:
     rng = np.random.default_rng(19)
-    fig = render_dramatic_frame(px, py, pcol, psz, palp, theme, 1.0, total_frames, total_frames, rng, dpi=125)
+    fig = render_dramatic_frame(px, py, pcol, psz, palp, theme, 1.0, total_frames, total_frames, rng, dpi=110)
     chart_slot.pyplot(fig, use_container_width=True)
     plt.close(fig)
 
